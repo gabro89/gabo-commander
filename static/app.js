@@ -178,23 +178,6 @@ function prep(e) {
 const UP = { n: '..', d: true, up: true, s: 0, m: 0, b: 0, p: '', o: '', g: '', base: '..', ext: '', ic: 'up', lc: '..' };
 const COLS = ['n', 'e', 's', 'm', 'b', 'p', 'o'];
 
-/* kiszámolt mappaméretek útvonalanként (mindkét panel közös): mappából kilépve így megmarad
-   a méret szerinti rendezés, és a kurzor is a helyén marad. Befejezett fájlművelet után törlődik. */
-const SIZE_CACHE_MAX = 200;
-const sizeCache = new Map();
-function sizeCacheGet(path) {
-  const m = sizeCache.get(path);
-  if (m) { sizeCache.delete(path); sizeCache.set(path, m); }   // LRU: a legutóbb használt a végére
-  return m;
-}
-function sizeCacheSet(path, name, size) {
-  let m = sizeCacheGet(path);
-  if (!m) {
-    sizeCache.set(path, m = new Map());
-    if (sizeCache.size > SIZE_CACHE_MAX) sizeCache.delete(sizeCache.keys().next().value);
-  }
-  m.set(name, size);
-}
 
 /* ------------------------------------------------------------ panel */
 class Panel {
@@ -202,10 +185,10 @@ class Panel {
     Object.assign(this, {
       side, el, path: '', parent: null, entries: [], view: [], cursor: 0, anchor: 0, gen: 0,
       free: 0, total: 0, hist: [], hpos: -1, qs: '', qsT: 0,
-      sel: new Set(), sizes: new Map(), pending: new Set(),
+      sel: new Set(), sizes: new Map(), stale: new Set(), pending: new Map(),
       pendingSingle: null, rdrag: false, rsel: true, rlast: 0, rY: 0, rTimer: 0, dropEl: null,
       filter: '', ptype: '', tapPrev: -1, lpTimer: 0, lpFired: false, lpX: 0, lpY: 0,
-      calcRun: null,                /* ennek az útvonalnak a mappaméreteit számolja épp a calcAll */
+      calcTok: null,                /* a futó calcAll azonosítója; ha lecserélődik, a futó leáll */
       arc: null,                    /* ha a panel egy archívum belsejét mutatja: az archívum útvonala */
     });
     this.sort = store.get('sort.' + side, { key: 'n', dir: 1 });
@@ -231,6 +214,7 @@ class Panel {
       <div class="cols">${COLS.map(k => `<span class="c-${k}" data-k="${k}">${t('col_' + k)}</span>`).join('')}</div>
       <div class="list"><div class="spacer-v"></div><div class="rows"></div></div>
       <div class="filterbar" hidden><span class="f-ic">⏷</span><input class="filter-input" spellcheck="false" autocomplete="off" placeholder="${esc(t('filter_ph'))}"><span class="f-count"></span><button class="mini f-close" title="${esc(t('filter_close'))}">✕</button></div>
+      <div class="sizeprog" hidden><span class="sp-text"></span><div class="meter"><i></i></div><button class="mini sp-stop" title="${esc(t('sp_stop'))}">✕</button></div>
       <div class="status"></div>`;
     const q = s => this.el.querySelector(s);
     this.driveEl = q('.drivebar');
@@ -247,6 +231,10 @@ class Panel {
     this.filterBar = q('.filterbar');
     this.filterInput = q('.filter-input');
     this.filterCount = q('.f-count');
+    this.progEl = q('.sizeprog');
+    this.progText = q('.sp-text');
+    this.progBar = q('.sizeprog .meter > i');
+    q('.sp-stop').addEventListener('click', () => this.calcStop());
     this.updateCols();
 
     /* --- szűrő */
@@ -519,18 +507,17 @@ class Panel {
       this.filter = ''; this.filterBar.hidden = true;
       if (push) { this.hist = this.hist.slice(0, this.hpos + 1); this.hist.push(d.path); if (this.hist.length > 100) this.hist.shift(); this.hpos = this.hist.length - 1; }
     }
-    if (this.arc) {
-      for (const e of d.entries) if (e.d && e.ds != null) this.sizes.set(e.n, e.ds);   // archívumban a mappaméret ismert
-    } else if (!same) {
-      const cached = sizeCacheGet(this.path);
-      if (cached) for (const e of this.entries) if (e.d && cached.has(e.n)) this.sizes.set(e.n, cached.get(e.n));
-    }
+    /* a mappaméretet a szerver adja: archívumban mindig, egyébként ha már kiszámolta (a tárából) */
+    this.sizes.clear(); this.stale.clear();
+    for (const e of d.entries) if (e.d && e.ds != null) { this.sizes.set(e.n, e.ds); if (e.dso) this.stale.add(e.n); }
     this.rebuild(keep);
     this.list.scrollTop = scroll;
     this.ensureVisible();
     this.render();
     this.updateHeader();
-    if (this.sort.key === 's') this.calcAll();      // méret szerinti rendezésnél a hiányzó mappaméreteket kiszámolja
+    /* méret szerinti rendezésnél a hiányzó mappaméreteket kiszámolja; az egy óránál régebbieket mindig ellenőrzi */
+    if (this.sort.key === 's') this.calcAll('auto');
+    else if (this.stale.size) this.calcAll('stale');
     store.set('path.' + this.side, this.path);
     return true;
   }
@@ -608,7 +595,7 @@ class Panel {
     this.updateCols();
     this.ensureVisible();
     this.render();
-    if (k === 's') this.calcAll();
+    if (k === 's') this.calcAll('auto');
   }
 
   updateCols() {
@@ -814,19 +801,25 @@ class Panel {
     if (!silent) this.updateStatus();
   }
 
-  /* --- mappaméret */
-  async calcSize(e) {
-    if (this.pending.has(e.n) || this.arc) return;
+  /* --- mappaméret
+     mode: 'cache' – a szerver tárolt értéke, ha van; 'check' – csak a megváltozott mappákat olvassa újra;
+     'full' – mindent újraolvas */
+  calcSize(e, mode = 'cache') {
+    if (this.arc) return Promise.resolve();
+    if (this.pending.has(e.n)) return this.pending.get(e.n);
     const path = this.path;
-    this.pending.add(e.n);
+    const job = this.calcSizeRun(e, path, mode);
+    this.pending.set(e.n, job);
     this.gen++; this.render();
+    return job;
+  }
+  async calcSizeRun(e, path, mode) {
     try {
-      const r = await GET('/api/dirsize', { path: pjoin(path, e.n) });
-      sizeCacheSet(path, e.n, r.size);
-      if (this.path === path) this.sizes.set(e.n, r.size);
+      const r = await GET('/api/dirsize', { path: pjoin(path, e.n), mode });
+      if (this.path === path) { this.sizes.set(e.n, r.size); this.stale.delete(e.n); }
     } catch (err) { toast(err.message, 'err'); }
     finally {
-      this.pending.delete(e.n);
+      if (this.path === path) this.pending.delete(e.n);
       if (this.path === path && this.sort.key === 's') {   // méret szerinti rendezésnél azonnal a helyére kerül
         const cur = this.view[this.cursor];
         this.rebuild(cur && cur.n);
@@ -835,21 +828,42 @@ class Panel {
       this.gen++; this.render(); this.updateStatus();
     }
   }
-  /* a még ismeretlen mappaméreteket egymás után kiszámolja; egy mappára egyszerre csak egy fut */
-  async calcAll() {
+  /* a mappák méretét egymás után kiszámolja, közben a folyamatjelző mutatja, hol tart.
+     Egy panelen egyszerre egy fut: az újabb leállítja a régit, de ugyanazt ugyanitt nem indítja újra. */
+  async calcAll(kind) {
+    const k = CALC_KINDS[kind];
     const path = this.path;
-    if (this.arc || this.calcRun === path) return;
-    this.calcRun = path;
+    if (this.arc) return;
+    if (this.calcTok && this.calcTok.path === path && this.calcTok.kind === kind) return;
+    const list = this.view.filter(x => x.d && !x.up && k.pick(this, x));
+    if (!list.length) return;
+    const tok = this.calcTok = { path, kind };
     try {
-      for (const e of this.view.filter(x => x.d && !x.up && !this.sizes.has(x.n))) {
-        if (this.path !== path) return;
-        await this.calcSize(e);
+      for (let i = 0; i < list.length; i++) {
+        if (this.calcTok !== tok || this.path !== path) return;
+        this.showProg(i, list.length, list[i].n, kind === 'auto' && !this.sizes.has(list[i].n) ? 'sp_calc' : 'sp_check');
+        await this.calcSize(list[i], k.mode);
       }
     } finally {
-      if (this.calcRun === path) this.calcRun = null;
+      if (this.calcTok === tok) { this.calcTok = null; this.progEl.hidden = true; }
     }
   }
+  calcStop() { this.calcTok = null; this.progEl.hidden = true; }
+  showProg(done, total, name, key) {
+    this.progEl.hidden = false;
+    this.progText.textContent = t(key, done + 1, total, name);
+    this.progBar.style.width = (done / total * 100).toFixed(1) + '%';
+  }
 }
+
+/* calcAll fajtái: melyik mappákat és milyen módban (lásd calcSize) */
+const CALC_KINDS = {
+  auto:    { mode: 'cache', pick: (p, e) => !p.sizes.has(e.n) || p.stale.has(e.n) },   // méret szerinti rendezés
+  stale:   { mode: 'cache', pick: (p, e) => p.stale.has(e.n) },                         // egy óránál régebbiek
+  refresh: { mode: 'check', pick: (p, e) => p.sizes.has(e.n) || p.sort.key === 's' },   // frissítés gomb
+  check:   { mode: 'check', pick: () => true },                                         // mappaméret-gomb
+  full:    { mode: 'full',  pick: () => true },
+};
 
 function setActive(p) {
   if (!p || active === p) return;
@@ -865,6 +879,13 @@ function clearDrop() { for (const p of Object.values(panels)) p.setDrop(null); }
 async function loadDrives() {
   try { DRIVES = (await GET('/api/drives')).drives; } catch (e) { return; }
   for (const p of Object.values(panels)) if (p.path) p.updateHeader();
+}
+
+/* kézi frissítés: a már ismert mappaméreteket is ellenőrzi (az automatikus frissítés nem: az túl gyakori) */
+async function cmdRefresh() {
+  loadDrives();
+  await refreshAll();
+  for (const p of Object.values(panels)) p.calcAll('refresh');
 }
 
 function refreshAll() {
@@ -1312,10 +1333,18 @@ async function cmdMultiRename() {
   else toast(t(r._btn === 'undo' ? 'mr_undone' : 'mr_done', out.done.length), 'ok');
 }
 
+/* a szerver mappaméret-tárának ürítése (csak memóriában van, de ne foglalja feleslegesen) */
+async function cmdSizesClear() {
+  const r = await POST('/api/dirsize/clear', {});
+  for (const p of Object.values(panels)) p.calcStop();
+  await refreshAll();
+  toast(t('sizes_cleared', r.cleared), 'ok');
+}
+
 function cmdView() {
   const p = active, e = p.view[p.cursor];
   if (!e) return;
-  if (e.d) { if (!e.up) p.calcSize(e); return; }
+  if (e.d) { if (!e.up) p.calcSize(e, 'check'); return; }
   window.open(rawUrl(pjoin(p.path, e.n)), '_blank');
 }
 
@@ -1804,9 +1833,9 @@ function cmdUpload() {
 const CMD = {
   view: cmdView, edit: () => cmdEdit(), newfile: cmdNewFile, copy: () => copyDialog(false), move: () => copyDialog(true),
   mkdir: cmdMkdir, del: cmdDelete, chmod: cmdChmod, rename: cmdRename, multirename: cmdMultiRename,
-  refresh: () => { loadDrives(); return refreshAll(); }, hidden: toggleHidden, lynx: toggleLynx, leftsel: toggleLeftSel, swap: swapPanels,
+  refresh: cmdRefresh, hidden: toggleHidden, lynx: toggleLynx, leftsel: toggleLeftSel, swap: swapPanels,
   same: () => active.other.load(active.path), upload: cmdUpload, download: cmdDownload,
-  sizes: () => active.calcAll(), help: cmdHelp, selpat: () => selectPattern(true), unselpat: () => selectPattern(false),
+  sizes: () => active.calcAll('check'), sizesfull: () => active.calcAll('full'), sizesclear: cmdSizesClear, help: cmdHelp, selpat: () => selectPattern(true), unselpat: () => selectPattern(false),
   invert: () => active.invert(), selall: () => active.selectAll(), selnone: () => active.selectNone(),
   root: () => active.nav('root'), home: () => active.nav('home'), up: () => active.nav('up'),
   drvL: () => driveMenu(panels.L), drvR: () => driveMenu(panels.R),
@@ -1934,7 +1963,7 @@ const MENUS = [
   ['m_mark', [
     ['mi_selpat', 'selpat', 'Num +'], ['mi_unselpat', 'unselpat', 'Num −'],
     ['mi_selall', 'selall', 'Ctrl+A'], ['mi_selnone', 'selnone', 'Esc'], ['mi_invert', 'invert', 'Num *'], '-',
-    ['mi_sizes', 'sizes', 'Alt+Shift+Enter'],
+    ['mi_sizes', 'sizes', 'Alt+Shift+Enter'], ['mi_sizes_full', 'sizesfull', ''], ['mi_sizes_clear', 'sizesclear', ''],
   ]],
   ['m_commands', [
     ['mi_refresh', 'refresh', 'Ctrl+R'], ['mi_swap', 'swap', 'Ctrl+U'], ['mi_same', 'same', 'Ctrl+='], '-',
@@ -2090,7 +2119,6 @@ function renderJobs() {
     if (j.state === 'ask' && !askedJobs.has(j.id)) { askedJobs.add(j.id); run(() => askConflict(j)); }
     if (j.finished && !finishedSeen.has(j.id)) {
       finishedSeen.add(j.id);
-      sizeCache.clear();          // másolás/mozgatás/törlés után a tárolt mappaméretek elavulhattak
       refreshAll();
       loadDrives();
       if (j.state === 'done') setTimeout(() => jobHide(j.id), 6000);
@@ -2339,7 +2367,7 @@ document.addEventListener('keydown', e => {
       if (alt) return go(() => p.histGo(1));
       if (lynx && !ctrl && !sh) return go(() => lynxEnter(p));
       break;
-    case 'Enter': return go(() => (alt && sh ? p.calcAll() : p.openCur()));
+    case 'Enter': return go(() => (alt && sh ? p.calcAll('check') : p.openCur()));
     case 'Backspace': return go(() => p.goUp());
     case 'Tab': return go(() => setActive(p.other));
     case ' ': return go(() => p.toggleCur(true));

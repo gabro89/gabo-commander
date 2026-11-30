@@ -292,6 +292,12 @@ def list_dir(path):
                 'o': uname(st.st_uid),
                 'g': gname(st.st_gid),
             })
+            if is_dir:
+                ds = cached_size(os.path.join(path, de.name))
+                if ds:
+                    e['ds'] = ds[0]
+                    if time.time() - ds[3] > SIZE_TTL:
+                        e['dso'] = True    # régebbi egy óránál: a kliens ellenőrizteti (gyorsan, mode='cache')
             entries.append(e)
     parent = os.path.dirname(path)
     total, free = usage(path)
@@ -406,26 +412,146 @@ def drives():
     return out
 
 
-def dir_size(path):
-    total = files = dirs = 0
-    stack = [path]
-    while stack:
-        p = stack.pop()
-        try:
-            with os.scandir(p) as it:
-                for de in it:
-                    try:
-                        if de.is_dir(follow_symlinks=False):
-                            dirs += 1
-                            stack.append(de.path)
-                        else:
-                            total += de.stat(follow_symlinks=False).st_size
-                            files += 1
-                    except OSError:
-                        pass
-        except OSError:
-            pass
-    return {'size': total, 'files': files, 'dirs': dirs}
+# ------------------------------------------------------------------ mappaméret (gyorsítótárral)
+# Mappánként megjegyezzük a közvetlen fájlok összméretét, az almappák nevét és a mappa mtime-ját,
+# meg a legutóbb kiszámolt teljes méretet. Ellenőrző újraszámolásnál (mode='check') csak azt a mappát
+# olvassuk újra, amelynek változott az mtime-ja (benne fájl/mappa jött létre, törlődött, átnevezték);
+# a többinél elég egy stat. Ha egy meglévő fájl helyben nő (pl. napló), attól a mappa mtime-ja nem
+# változik: ezt csak a teljes újraszámolás (mode='full') veszi észre. A saját műveleteink után
+# a size_touch() érvényteleníti az érintett ágat.
+
+class _SizeNode:
+    __slots__ = ('mtime', 'own', 'nfiles', 'subs', 'total')
+
+    def __init__(self, mtime, own, nfiles, subs):
+        self.mtime, self.own, self.nfiles, self.subs = mtime, own, nfiles, subs
+        self.total = None          # (bájt, fájl, mappa, mikor) az egész ágra, ahogy legutóbb kiszámoltuk
+
+
+SIZE_LOCK = threading.Lock()
+SIZE_NODES = collections.OrderedDict()     # mappa útvonala → _SizeNode (LRU)
+SIZE_TTL = 3600                            # ennél régebbi összeget ellenőrizni kell, mielőtt elhisszük
+SIZE_GEN = [0]                             # size_touch() lépteti: a közben futó bejárás nem ír vissza elavult összeget
+SIZE_NODES_MAX = 60000                     # mappánként ~0,5 KB → kb. 30 MB; csak memóriában, lemezre nem ír
+
+
+def _size_store(p, n, keep):
+    """SIZE_LOCK alatt. keep: a tár „friss” végére kerül; különben az elejére, így betelt tárnál
+    a mély mappák esnek ki először, a bejárás gyökeréhez közeliek (amiket a lista mutat) megmaradnak."""
+    SIZE_NODES[p] = n
+    SIZE_NODES.move_to_end(p, last=keep)
+    while len(SIZE_NODES) > SIZE_NODES_MAX:
+        SIZE_NODES.popitem(last=False)
+
+
+def _size_node(p, reuse, keep=True):
+    st = os.stat(p)
+    if reuse:
+        with SIZE_LOCK:
+            n = SIZE_NODES.get(p)
+            if n is not None and n.mtime == st.st_mtime_ns:
+                if keep:
+                    SIZE_NODES.move_to_end(p)
+                return n
+    own = nfiles = 0
+    subs = []
+    with os.scandir(p) as it:
+        for de in it:
+            try:
+                if de.is_dir(follow_symlinks=False):
+                    subs.append(de.name)
+                else:
+                    own += de.stat(follow_symlinks=False).st_size
+                    nfiles += 1
+            except OSError:
+                pass
+    n = _SizeNode(st.st_mtime_ns, own, nfiles, tuple(subs))   # a beolvasás előtti mtime: ha közben változik, legközelebb újraolvassuk
+    with SIZE_LOCK:
+        _size_store(p, n, keep)
+    return n
+
+
+def cached_size(path):
+    with SIZE_LOCK:
+        n = SIZE_NODES.get(path)
+        return n.total if n is not None else None
+
+
+def dir_size(path, mode='cache'):
+    """mode: 'cache' – a tárolt értéket adja, ha van; 'check' – a változatlan mappákat nem olvassa újra;
+    'full' – mindent újraolvas."""
+    if mode == 'cache':
+        t = cached_size(path)
+        if t and time.time() - t[3] <= SIZE_TTL:
+            return {'size': t[0], 'files': t[1], 'dirs': t[2], 'cached': True}
+    reuse = mode != 'full'
+    gen = SIZE_GEN[0]
+    # mélységi bejárás, a mappa összegét akkor zárjuk le, amikor az összes almappája megvolt:
+    # a memóriában csak az aktuális ág van (mélység × [útvonal, adat, hol tart, részösszeg]),
+    # nem az egész fa – több millió mappánál sem nő meg
+    try:
+        n = _size_node(path, reuse)
+    except OSError:
+        return {'size': 0, 'files': 0, 'dirs': 0}
+    root_node = n
+    frames = [[path, n, 0, n.own, n.nfiles, len(n.subs)]]
+    top = []                               # a gyökér közvetlen almappái: ezeket mutatja a lista
+    t = (0, 0, 0)
+    while frames:
+        f = frames[-1]
+        p, n, i = f[0], f[1], f[2]
+        if i < len(n.subs):
+            f[2] = i + 1
+            c = os.path.join(p, n.subs[i])
+            try:
+                cn = _size_node(c, reuse, len(frames) <= 2)
+            except OSError:
+                continue
+            frames.append([c, cn, 0, cn.own, cn.nfiles, len(cn.subs)])
+            continue
+        frames.pop()
+        t = (f[3], f[4], f[5], time.time())
+        with SIZE_LOCK:                    # a gyökér és az alatta lévő két szint összege marad meg, ha betelik
+            if SIZE_GEN[0] == gen:
+                n.total = t
+                _size_store(p, n, len(frames) <= 2)
+        if frames:
+            up = frames[-1]
+            up[3] += t[0]; up[4] += t[1]; up[5] += t[2]
+            if len(frames) == 1:
+                top.append((p, n))
+    with SIZE_LOCK:                        # akkor is megmaradjanak, ha a mélyebb szintek kiszorították volna őket
+        if SIZE_GEN[0] == gen:
+            for p, n in top + [(path, root_node)]:
+                _size_store(p, n, True)
+    return {'size': t[0], 'files': t[1], 'dirs': t[2]}
+
+
+def size_touch(paths):
+    """Saját módosítás után: az ág tárolt adatai és a szülőmappáé érvénytelenek (helyben írt fájlnál
+    az mtime nem árulja el), a felmenők teljes mérete elavult. A testvérmappák adatai megmaradnak."""
+    with SIZE_LOCK:
+        SIZE_GEN[0] += 1
+        for path in paths:
+            if not isinstance(path, str) or not path:
+                continue
+            path = os.path.abspath(os.path.expanduser(path))
+            stack = [path]
+            while stack:                   # az ág a tárolt almappa-listák mentén
+                p = stack.pop()
+                n = SIZE_NODES.pop(p, None)
+                if n is not None:
+                    stack.extend(os.path.join(p, s) for s in n.subs)
+            a = os.path.dirname(path)
+            SIZE_NODES.pop(a, None)
+            while True:
+                n = SIZE_NODES.get(a)
+                if n is not None:
+                    n.total = None
+                up = os.path.dirname(a)
+                if up == a:
+                    break
+                a = up
 
 
 # ------------------------------------------------------------------ háttérfeladatok (másolás, törlés)
@@ -524,7 +650,8 @@ class Job:
         }
 
 
-def start_job(job, fn, *args):
+def start_job(job, fn, *args, touch=()):
+    """touch: a feladat által módosított útvonalak; a végén a mappaméret-tárból kikerülnek."""
     def target():
         try:
             fn(job, *args)
@@ -543,6 +670,7 @@ def start_job(job, fn, *args):
             else:
                 job.state = 'done'
             job.current = ''
+            size_touch(touch)
             job.finished = time.time()
     threading.Thread(target=target, daemon=True, name='job-' + job.id).start()
 
@@ -1873,7 +2001,14 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.send_json({'drives': drives()})
 
     def api_get_dirsize(self, q):
-        self.send_json(dir_size(norm(q.get('path'))))
+        mode = q.get('mode') if q.get('mode') in ('check', 'full') else 'cache'
+        self.send_json(dir_size(norm(q.get('path')), mode))
+
+    def api_post_dirsize_clear(self, q):
+        with SIZE_LOCK:
+            n = len(SIZE_NODES)
+            SIZE_NODES.clear()
+        self.send_json({'ok': True, 'cleared': n})
 
     def api_get_jobs(self, q):
         now = time.time()
@@ -2052,7 +2187,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if os.path.lexists(dest):
             raise GCError('exists', dest)
         job = Job('pack', '%s: %s' % (self.t('job_pack'), dest), self.lang)
-        start_job(job, pack_job, sources, dest, fmt)
+        start_job(job, pack_job, sources, dest, fmt, touch=[dest])
         self.send_json({'id': job.id})
 
     def api_post_unpack(self, q):
@@ -2064,7 +2199,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         policy = 'skip' if b.get('policy') == 'skip' else 'overwrite'
         what = what_text(self.lang, archives)
         job = Job('unpack', '%s: %s → %s' % (self.t('job_unpack'), what, dest), self.lang)
-        start_job(job, unpack_job, archives, dest, bool(b.get('subdir')), policy)
+        start_job(job, unpack_job, archives, dest, bool(b.get('subdir')), policy, touch=[dest])
         self.send_json({'id': job.id})
 
     def api_post_extract(self, q):
@@ -2080,7 +2215,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         policy = 'skip' if b.get('policy') == 'skip' else 'overwrite'
         what = what_text(self.lang, names)
         job = Job('unpack', '%s: %s → %s' % (self.t('job_extract'), what, dest), self.lang)
-        start_job(job, extract_job, s[0], s[1], s[2], names, dest, policy)
+        start_job(job, extract_job, s[0], s[1], s[2], names, dest, policy, touch=[dest])
         self.send_json({'id': job.id})
 
     # --- műveletek
@@ -2089,7 +2224,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
         pairs = b.get('pairs')
         if not isinstance(pairs, list):
             raise GCError('bad_json')
-        self.send_json(multi_rename(norm(b.get('dir')), pairs, self.lang))
+        d = norm(b.get('dir'))
+        try:
+            self.send_json(multi_rename(d, pairs, self.lang))
+        finally:
+            size_touch([d])
 
     def api_post_text(self, q):
         b = self.body
@@ -2118,6 +2257,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 pass
             with open(real, 'wb') as f:        # pl. a mappa nem írható, csak a fájl: a régi módon
                 f.write(data)
+        finally:
+            size_touch([real, path])
         self.send_json({'ok': True})
 
     def api_post_mkdir(self, q):
@@ -2127,11 +2268,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
             os.makedirs(path, exist_ok=bool(b.get('exist_ok')))
         else:
             os.mkdir(path)
+        size_touch([path])
         self.send_json({'ok': True, 'path': path})
 
     def api_post_mkfile(self, q):
         path = norm(self.body.get('path'))
         open(path, 'x').close()
+        size_touch([path])
         self.send_json({'ok': True, 'path': path})
 
     def api_post_rename(self, q):
@@ -2144,6 +2287,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if os.path.lexists(new) and not same_path(new, path) and not same_entry(path, new):   # kép.JPG → kép.jpg USB-n, SMB-n is
             raise GCError('exists', name)
         os.rename(path, new)
+        size_touch([path, new])
         self.send_json({'ok': True, 'path': new})
 
     def api_post_chmod(self, q):
@@ -2171,7 +2315,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             raise GCError('unknown_policy', str(policy))
         what = what_text(self.lang, sources)
         job = Job('move' if move else 'copy', '%s: %s → %s' % (self.t('job_move' if move else 'job_copy'), what, dest), self.lang)
-        start_job(job, copy_job, sources, dest, move, policy)
+        start_job(job, copy_job, sources, dest, move, policy, touch=[dest] + (sources if move else []))
         self.send_json({'id': job.id})
 
     def api_post_delete(self, q):
@@ -2180,7 +2324,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             raise GCError('nothing_selected')
         what = what_text(self.lang, paths)
         job = Job('delete', '%s: %s' % (self.t('job_delete'), what), self.lang)
-        start_job(job, delete_job, paths)
+        start_job(job, delete_job, paths, touch=paths)
         self.send_json({'id': job.id})
 
     def _job(self):
@@ -2253,6 +2397,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.close_connection = True
             raise
         finally:
+            size_touch([dest])
             if tmp:
                 try:
                     os.unlink(tmp)

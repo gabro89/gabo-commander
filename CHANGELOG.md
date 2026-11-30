@@ -5,6 +5,27 @@
 
 ## Unreleased
 
+- Folder sizes are kept on the server (in memory only, about 30 MB at most), so they survive deleting, copying,
+  page reloads and going back and forth: after a file operation only the affected folder and its parents are
+  recalculated. The list shows the known sizes right away.
+  · A mappaméreteket a szerver tárolja (csak memóriában, legfeljebb kb. 30 MB), így törlés, másolás, újratöltés és
+  ide-oda lépkedés után is megmaradnak: fájlművelet után csak az érintett mappát és a szülőit számolja újra.
+  A lista az ismert méreteket azonnal mutatja.
+- *Refresh folder sizes* (toolbar button, Alt+Shift+Enter) reads again only the folders that changed since the last time.
+  A file that grew in place (e.g. a log) does not change its folder, so for that use *Mark → Recalculate folder sizes fully*.
+  *Mark → Clear folder size cache* frees the memory. F3 on a folder refreshes that one.
+  · *Mappaméretek frissítése* (eszköztárgomb, Alt+Shift+Enter): csak a legutóbb óta megváltozott mappákat olvassa újra.
+  A helyben megnőtt fájl (pl. napló) a mappáját nem változtatja meg, ehhez: *Jelölés → Mappaméretek teljes újraszámolása*.
+  A *Jelölés → Mappaméret-tár ürítése* felszabadítja a memóriát. Mappán az F3 azt az egyet frissíti.
+- The refresh button (Ctrl+R) also checks the folder sizes already known in the panel (only changed folders are read).
+  Automatic refreshes (returning to the window, end of a file operation) don't, so they stay quick.
+  · A frissítés gomb (Ctrl+R) a panelen már ismert mappaméreteket is ellenőrzi (csak a megváltozott mappákat olvassa).
+  Az automatikus frissítés (visszatérés az ablakhoz, fájlművelet vége) nem, így az gyors marad.
+- A folder size older than an hour is checked again by itself when the folder is listed.
+  · Az egy óránál régebbi mappaméretet listázáskor magától újra ellenőrzi.
+- Progress bar under the list while folder sizes are calculated (✕ stops it).
+  · Folyamatjelző a lista alatt, amíg a mappaméreteket számolja (✕: leállítás).
+
 ## 1.5.9 – 2026-11-30
 
 - Sort by size now calculates the missing folder sizes by itself (also in every folder you enter while sorted by size),
