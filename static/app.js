@@ -5,6 +5,8 @@ let ROW_H = 20;                     /* a CSS --row-h értéke (mobilon nagyobb) 
 const COARSE = matchMedia('(pointer: coarse)').matches;   /* érintőképernyő */
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+/* fájlnév listába: pont, kötőjel, aláhúzás után törhet a sor (pl. Film.2024.2160p.BluRay-CSOPORT) */
+const escName = s => esc(s).replace(/([._-])/g, '$1<wbr>');
 let collator, nf0, nf1, nf2;
 function setupLocale() {
   const loc = LANG === 'hu' ? 'hu-HU' : 'en-US';
@@ -1003,7 +1005,7 @@ async function cmdDelete() {
   const p = active, items = p.targets();
   if (!items.length) return;
   ro(p);
-  const names = items.slice(0, 10).map(e => `<li>${icon(e)}${esc(e.n)}</li>`).join('') + (items.length > 10 ? `<li>${t('and_more', items.length - 10)}</li>` : '');
+  const names = items.slice(0, 10).map(e => `<li>${icon(e)}<span>${escName(e.n)}</span></li>`).join('') + (items.length > 10 ? `<li>${t('and_more', items.length - 10)}</li>` : '');
   const r = await modal({
     title: t('del_title'), ok: t('del_btn'), cls: 'danger',
     body: `<p>${items.length === 1 ? t('del_one') : t('del_many', items.length)}</p><ul class="namelist">${names}</ul>`,
@@ -2183,7 +2185,7 @@ function updateJobEl(el, j) {
 }
 
 async function askConflict(j) {
-  const sample = (j.ask.sample || []).map(n => `<li>${esc(n)}</li>`).join('');
+  const sample = (j.ask.sample || []).map(n => `<li>${escName(n)}</li>`).join('');
   const r = await modal({
     title: t('conflict_title'), select: false,
     body: `<p>${t('conflict_body', j.ask.count)}</p><ul class="namelist">${sample}${j.ask.count > j.ask.sample.length ? '<li>…</li>' : ''}</ul><p class="hint">${esc(j.title)}</p>`,
@@ -2295,7 +2297,7 @@ async function uploadItems(destDir, files, dirs) {
   if (conflicts.length) {
     const r = await modal({
       title: t('up_conflict_title'), select: false,
-      body: `<p>${t('up_conflict_body', conflicts.length, esc(destDir))}</p><ul class="namelist">${conflicts.slice(0, 8).map(n => `<li>${esc(n)}</li>`).join('')}</ul>`,
+      body: `<p>${t('up_conflict_body', conflicts.length, esc(destDir))}</p><ul class="namelist">${conflicts.slice(0, 8).map(n => `<li>${escName(n)}</li>`).join('')}</ul>`,
       buttons: [{ label: t('c_overwrite'), value: 'overwrite', primary: true }, { label: t('c_skip'), value: 'skip' }, { label: t('c_rename'), value: 'rename' }, { label: t('cancel'), value: null }],
     });
     if (!r) return;

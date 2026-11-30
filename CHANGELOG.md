@@ -4,6 +4,9 @@
 
 ## Unreleased
 
+- Delete and conflict dialogs: a long name without spaces (e.g. `Movie.2024.2160p.BluRay-GROUP`) wraps at dots and
+  dashes instead of overflowing, so clicking it no longer shows a scrollbar.
+
 ## 1.5.11 – 2026-11-30
 
 - The folder size progress bar is now below the folder name, at full width, so it no longer jumps as names change.

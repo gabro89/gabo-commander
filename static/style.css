@@ -380,8 +380,10 @@ pre.cmd { background: #1e1e1e; color: #e6e6e6; padding: 6px 10px; border-radius:
 .dlg.danger .dlg-title { background: linear-gradient(#d9573c, #b3361c); }
 .dlg .err { color: var(--err); }
 .dlg .hint { color: var(--muted); font-size: 12px; margin-top: -4px; }
-.namelist { margin: 0 0 10px; padding-left: 18px; max-height: 180px; overflow: auto; }
-.namelist li { display: flex; align-items: center; gap: 4px; list-style: none; margin-left: -14px; }
+/* a hosszú, szóköz nélküli név (pl. film.2024.2160p…) bárhol törhet: különben a lista vízszintesen túllóg, és kattintásra görgetősáv jelenik meg */
+.namelist { margin: 0 0 10px; padding-left: 18px; max-height: 180px; overflow: hidden auto; }
+.namelist li { display: flex; align-items: center; gap: 4px; list-style: none; margin-left: -14px; overflow-wrap: anywhere; }
+.namelist li > :first-child { flex: none; }
 .dlg.wide { width: 640px; }
 .dlg.favs { width: 600px; }
 .dlg.editor { width: min(1200px, 100%); height: 100%; }
