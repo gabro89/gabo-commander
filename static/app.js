@@ -205,6 +205,7 @@ class Panel {
       sel: new Set(), sizes: new Map(), pending: new Set(),
       pendingSingle: null, rdrag: false, rsel: true, rlast: 0, rY: 0, rTimer: 0, dropEl: null,
       filter: '', ptype: '', tapPrev: -1, lpTimer: 0, lpFired: false, lpX: 0, lpY: 0,
+      calcRun: null,                /* ennek az útvonalnak a mappaméreteit számolja épp a calcAll */
       arc: null,                    /* ha a panel egy archívum belsejét mutatja: az archívum útvonala */
     });
     this.sort = store.get('sort.' + side, { key: 'n', dir: 1 });
@@ -518,8 +519,9 @@ class Panel {
       this.filter = ''; this.filterBar.hidden = true;
       if (push) { this.hist = this.hist.slice(0, this.hpos + 1); this.hist.push(d.path); if (this.hist.length > 100) this.hist.shift(); this.hpos = this.hist.length - 1; }
     }
-    if (this.arc) for (const e of d.entries) if (e.d && e.ds != null) this.sizes.set(e.n, e.ds);   // archívumban a mappaméret ismert
-    else if (!same) {
+    if (this.arc) {
+      for (const e of d.entries) if (e.d && e.ds != null) this.sizes.set(e.n, e.ds);   // archívumban a mappaméret ismert
+    } else if (!same) {
       const cached = sizeCacheGet(this.path);
       if (cached) for (const e of this.entries) if (e.d && cached.has(e.n)) this.sizes.set(e.n, cached.get(e.n));
     }
@@ -528,6 +530,7 @@ class Panel {
     this.ensureVisible();
     this.render();
     this.updateHeader();
+    if (this.sort.key === 's') this.calcAll();      // méret szerinti rendezésnél a hiányzó mappaméreteket kiszámolja
     store.set('path.' + this.side, this.path);
     return true;
   }
@@ -605,6 +608,7 @@ class Panel {
     this.updateCols();
     this.ensureVisible();
     this.render();
+    if (k === 's') this.calcAll();
   }
 
   updateCols() {
@@ -823,14 +827,26 @@ class Panel {
     } catch (err) { toast(err.message, 'err'); }
     finally {
       this.pending.delete(e.n);
+      if (this.path === path && this.sort.key === 's') {   // méret szerinti rendezésnél azonnal a helyére kerül
+        const cur = this.view[this.cursor];
+        this.rebuild(cur && cur.n);
+        this.ensureVisible();
+      }
       this.gen++; this.render(); this.updateStatus();
     }
   }
+  /* a még ismeretlen mappaméreteket egymás után kiszámolja; egy mappára egyszerre csak egy fut */
   async calcAll() {
     const path = this.path;
-    for (const e of this.view.filter(x => x.d && !x.up && !this.sizes.has(x.n))) {
-      if (this.path !== path) return;
-      await this.calcSize(e);
+    if (this.arc || this.calcRun === path) return;
+    this.calcRun = path;
+    try {
+      for (const e of this.view.filter(x => x.d && !x.up && !this.sizes.has(x.n))) {
+        if (this.path !== path) return;
+        await this.calcSize(e);
+      }
+    } finally {
+      if (this.calcRun === path) this.calcRun = null;
     }
   }
 }

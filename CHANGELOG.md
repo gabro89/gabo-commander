@@ -5,6 +5,12 @@
 
 ## Unreleased
 
+- Sort by size now calculates the missing folder sizes by itself (also in every folder you enter while sorted by size),
+  and folders move to their place as the sizes come in. Fixed: the remembered sizes from 1.5.8 were not restored
+  after leaving a folder.
+  · A méret szerinti rendezés magától kiszámolja a hiányzó mappaméreteket (minden mappában, ahová így belépsz),
+  és a mappák menet közben a helyükre kerülnek. Javítva: az 1.5.8-ban megjegyzett méretek mappából kilépve nem töltődtek vissza.
+
 ## 1.5.8 – 2026-11-30
 
 - Sort by size: calculated folder sizes are remembered per folder, so after entering a folder and coming back the
