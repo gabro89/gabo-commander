@@ -178,6 +178,24 @@ function prep(e) {
 const UP = { n: '..', d: true, up: true, s: 0, m: 0, b: 0, p: '', o: '', g: '', base: '..', ext: '', ic: 'up', lc: '..' };
 const COLS = ['n', 'e', 's', 'm', 'b', 'p', 'o'];
 
+/* kiszámolt mappaméretek útvonalanként (mindkét panel közös): mappából kilépve így megmarad
+   a méret szerinti rendezés, és a kurzor is a helyén marad. Befejezett fájlművelet után törlődik. */
+const SIZE_CACHE_MAX = 200;
+const sizeCache = new Map();
+function sizeCacheGet(path) {
+  const m = sizeCache.get(path);
+  if (m) { sizeCache.delete(path); sizeCache.set(path, m); }   // LRU: a legutóbb használt a végére
+  return m;
+}
+function sizeCacheSet(path, name, size) {
+  let m = sizeCacheGet(path);
+  if (!m) {
+    sizeCache.set(path, m = new Map());
+    if (sizeCache.size > SIZE_CACHE_MAX) sizeCache.delete(sizeCache.keys().next().value);
+  }
+  m.set(name, size);
+}
+
 /* ------------------------------------------------------------ panel */
 class Panel {
   constructor(side, el) {
@@ -501,6 +519,10 @@ class Panel {
       if (push) { this.hist = this.hist.slice(0, this.hpos + 1); this.hist.push(d.path); if (this.hist.length > 100) this.hist.shift(); this.hpos = this.hist.length - 1; }
     }
     if (this.arc) for (const e of d.entries) if (e.d && e.ds != null) this.sizes.set(e.n, e.ds);   // archívumban a mappaméret ismert
+    else if (!same) {
+      const cached = sizeCacheGet(this.path);
+      if (cached) for (const e of this.entries) if (e.d && cached.has(e.n)) this.sizes.set(e.n, cached.get(e.n));
+    }
     this.rebuild(keep);
     this.list.scrollTop = scroll;
     this.ensureVisible();
@@ -796,6 +818,7 @@ class Panel {
     this.gen++; this.render();
     try {
       const r = await GET('/api/dirsize', { path: pjoin(path, e.n) });
+      sizeCacheSet(path, e.n, r.size);
       if (this.path === path) this.sizes.set(e.n, r.size);
     } catch (err) { toast(err.message, 'err'); }
     finally {
@@ -2051,6 +2074,7 @@ function renderJobs() {
     if (j.state === 'ask' && !askedJobs.has(j.id)) { askedJobs.add(j.id); run(() => askConflict(j)); }
     if (j.finished && !finishedSeen.has(j.id)) {
       finishedSeen.add(j.id);
+      sizeCache.clear();          // másolás/mozgatás/törlés után a tárolt mappaméretek elavulhattak
       refreshAll();
       loadDrives();
       if (j.state === 'done') setTimeout(() => jobHide(j.id), 6000);

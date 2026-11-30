@@ -5,6 +5,11 @@
 
 ## Unreleased
 
+- Sort by size: calculated folder sizes are remembered per folder, so after entering a folder and coming back the
+  order stays the same and the cursor lands where it was. A finished copy/move/delete forgets them.
+  · Méret szerinti rendezés: a kiszámolt mappaméreteket mappánként megjegyzi, így egy mappába belépve és onnan
+  visszalépve megmarad a sorrend, és a kurzor is a helyére kerül. Befejezett másolás/mozgatás/törlés után elfelejti őket.
+
 ## 1.5.7 – 2026-11-12
 
 - New folder (F7): the name under the cursor is offered (selected, so you can just type over it; for a file without
