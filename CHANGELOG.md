@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+## 1.5.12 – 2026-11-30
+
 - Delete and conflict dialogs: a long name without spaces (e.g. `Movie.2024.2160p.BluRay-GROUP`) wraps at dots and
   dashes instead of overflowing, so clicking it no longer shows a scrollbar.
 
