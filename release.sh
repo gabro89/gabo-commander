@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Release a new version · új verzió kiadása
+# Release a new version
 #
 #   ./release.sh                 # patch: 1.1.0 → 1.1.1
 #   ./release.sh minor           # 1.1.0 → 1.2.0

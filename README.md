@@ -1,7 +1,5 @@
 # Gabo Commander
 
-**English** · [Magyar](README.hu.md)
-
 A two-panel, Total Commander-style file manager that runs in the browser and manages the files of a Linux server.
 It is a single Python file using **only the standard library**: no pip, no npm, no database.
 It needs Python 3.8 or newer, which every current Linux distribution ships.
