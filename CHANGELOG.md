@@ -5,6 +5,8 @@
 
 ## Unreleased
 
+## 1.5.11 – 2026-11-30
+
 - The folder size progress bar is now below the folder name, at full width, so it no longer jumps as names change.
   · A mappaméret folyamatjelzője a mappanév alá került, teljes szélességben, így nem ugrál a változó hosszú nevek miatt.
 
