@@ -5,6 +5,8 @@
 
 ## Unreleased
 
+## 1.5.8 – 2026-11-30
+
 - Sort by size: calculated folder sizes are remembered per folder, so after entering a folder and coming back the
   order stays the same and the cursor lands where it was. A finished copy/move/delete forgets them.
   · Méret szerinti rendezés: a kiszámolt mappaméreteket mappánként megjegyzi, így egy mappába belépve és onnan
