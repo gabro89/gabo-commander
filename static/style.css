@@ -222,13 +222,16 @@ pre.cmd { background: #1e1e1e; color: #e6e6e6; padding: 6px 10px; border-radius:
 .status .qs { background: var(--qs); border: 1px solid var(--qs-line); padding: 0 4px; }
 
 /* mappaméret-számolás folyamatjelzője a lista alatt */
+/* felül a szöveg és a leállítás, alatta teljes szélességben a sáv: a változó hosszú név ne tologassa */
 .sizeprog {
-  display: flex; align-items: center; gap: 6px; flex: 0 0 auto; padding: 2px 4px; font-size: 12px;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "text stop" "bar bar";
+  align-items: center; gap: 2px 6px; flex: 0 0 auto; padding: 2px 4px; font-size: 12px;
   border: 1px solid var(--line2); border-top: none; background: var(--status);
 }
 .sizeprog[hidden] { display: none; }
-.sizeprog .sp-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; font-variant-numeric: tabular-nums; }
-.sizeprog .meter { flex: 1 1 60px; min-width: 40px; }
+.sizeprog .sp-text { grid-area: text; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.sizeprog .sp-stop { grid-area: stop; }
+.sizeprog .meter { grid-area: bar; height: 6px; }
 .sizeprog .meter > i { transition: width .2s; }
 
 /* szűrősor a lista alatt */
