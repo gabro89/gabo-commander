@@ -5,6 +5,8 @@
 
 ## Unreleased
 
+## 1.5.9 – 2026-11-30
+
 - Sort by size now calculates the missing folder sizes by itself (also in every folder you enter while sorted by size),
   and folders move to their place as the sizes come in. Fixed: the remembered sizes from 1.5.8 were not restored
   after leaving a folder.
