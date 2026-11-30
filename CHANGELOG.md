@@ -5,6 +5,8 @@
 
 ## Unreleased
 
+## 1.5.10 – 2026-11-30
+
 - Folder sizes are kept on the server (in memory only, about 30 MB at most), so they survive deleting, copying,
   page reloads and going back and forth: after a file operation only the affected folder and its parents are
   recalculated. The list shows the known sizes right away.
