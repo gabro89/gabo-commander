@@ -9,7 +9,7 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Python syntax
         run: python3 -m py_compile server.py
       - name: JavaScript syntax
@@ -22,7 +22,7 @@ jobs:
   install:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Install from the clone (non-interactive wizard)
         run: sudo bash install.sh --yes --lang en --port 28090
       - name: Service answers
