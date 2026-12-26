@@ -1,0 +1,48 @@
+"""Français"""
+
+MSG = {
+    'missing_path': 'Chemin manquant', 'not_dir': 'N’est pas un dossier ou n’existe pas : {0}',
+    'target_missing': 'Le dossier cible n’existe pas : {0}', 'not_found': 'Introuvable : {0}',
+    'not_found_plain': 'Introuvable', 'self_copy': 'Un dossier ne peut pas être copié dans lui-même : {0}',
+    'special_skipped': 'Fichier spécial ignoré : {0}', 'dir_exists': 'Un dossier du même nom existe déjà : {0}',
+    'deleting_source': 'Suppression de la source…', 'internal': 'Erreur interne : {0}',
+    'chown_unsupported': 'Ce système ne permet pas de changer le propriétaire',
+    'unknown_user': 'Utilisateur inconnu : {0}', 'unknown_group': 'Groupe inconnu : {0}',
+    'bad_length': 'Content-Length invalide', 'too_large': 'Requête trop volumineuse', 'bad_json': 'JSON invalide',
+    'bad_request': 'Requête invalide', 'login_required': 'Connexion requise',
+    'unknown_endpoint': 'Point d’accès inconnu', 'wrong_password': 'Mot de passe incorrect', 'is_dir': 'C’est un dossier',
+    'text_too_big': 'Le fichier est trop volumineux pour l’éditeur (max. 5 Mo)',
+    'binary': 'Fichier binaire, impossible à modifier',
+    'bad_name': 'Nom invalide', 'exists': 'Existe déjà : {0}', 'bad_octal': 'Mode octal invalide : {0}',
+    'nothing_selected': 'Rien n’est sélectionné', 'unknown_policy': 'Règle de conflit inconnue : {0}',
+    'items': '{0} éléments', 'items1': '1 élément', 'job_copy': 'Copie', 'job_move': 'Déplacement', 'job_delete': 'Suppression',
+    'no_such_job': 'Cette tâche n’existe pas', 'length_required': 'Content-Length requis',
+    'upload_interrupted': 'Envoi interrompu',
+    'too_many_logins': 'Trop de tentatives de connexion échouées. Réessayez dans {0} minutes.',
+    'not_archive': 'Archive non prise en charge : {0}', 'unsafe_path': 'Chemin dangereux ignoré : {0}',
+    'bad_format': 'Format inconnu : {0}', 'job_pack': 'Compression', 'job_unpack': 'Décompression',
+    'zip_errors': 'Impossible d’ajouter :',
+    'bad_name_x': 'Nom invalide : {0}', 'dup_target': 'Plusieurs éléments auraient le même nom : {0}',
+    'too_many': 'Trop d’éléments à la fois (max. {0})', 'encrypted': 'Protégé par mot de passe, impossible à ouvrir : {0}',
+    'job_extract': 'Extraction', 'same_file': 'La source et la cible sont le même fichier, ignoré : {0}',
+    'selfupdate_off': 'La mise à jour depuis l’interface n’est pas disponible ici. Sur le serveur : sudo gabo-commander update',
+    'low_space': 'Le disque est presque plein, décompression arrêtée : {0}',
+    'link_outside': 'Le lien pointe hors du dossier, ignoré : {0}',
+    'link_target': 'La cible contient un lien de ce nom appartenant à un autre utilisateur, ignoré : {0}',
+    'link_changed': 'Le fichier a été remplacé depuis son ouverture, non enregistré : {0}',
+    'arc_too_big': 'La liste du contenu est trop grande, impossible à ouvrir : {0}',
+    'changed_packing': '{0} : modifié pendant la compression, la partie manquante a été remplie de zéros',
+    'unencodable': 'Impossible d’enregistrer en {0} : {1}',
+    'bad_host': 'Nom d’hôte inconnu : {0}. Définissez un mot de passe (sudo gabo-commander password) ou ajoutez le nom '
+                'à /etc/gabo-commander.env : GC_ALLOWED_HOSTS={0}',
+    'running': 'Gabo Commander {0} est lancé :', 'user': 'Utilisateur : {0}',
+    'no_password': 'Attention : pas de mot de passe – à n’utiliser que sur un réseau local de confiance ! (gabo-commander password)',
+}
+
+ERRNO = {
+    'EACCES': 'Permission refusée', 'EPERM': 'Opération non autorisée', 'ENOENT': 'Introuvable',
+    'EEXIST': 'Existe déjà', 'ENOSPC': 'Le disque est plein', 'ENOTEMPTY': 'Le dossier n’est pas vide',
+    'EROFS': 'Système de fichiers en lecture seule', 'EBUSY': 'La ressource est occupée', 'EISDIR': 'C’est un dossier',
+    'ENOTDIR': 'N’est pas un dossier', 'EIO': 'Erreur d’E/S', 'ENAMETOOLONG': 'Nom trop long',
+    'EXDEV': 'Système de fichiers différent', 'EINVAL': 'Paramètre invalide', 'EDQUOT': 'Quota de disque épuisé',
+}

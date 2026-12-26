@@ -1,0 +1,41 @@
+"""English"""
+
+MSG = {
+    'missing_path': 'Missing path', 'not_dir': 'Not a folder or does not exist: {0}',
+    'target_missing': 'The target folder does not exist: {0}', 'not_found': 'Not found: {0}',
+    'not_found_plain': 'Not found', 'self_copy': 'A folder cannot be copied into itself: {0}',
+    'special_skipped': 'Special file skipped: {0}', 'dir_exists': 'A folder with the same name exists: {0}',
+    'deleting_source': 'Deleting source…', 'internal': 'Internal error: {0}',
+    'chown_unsupported': 'Changing the owner is not supported on this system',
+    'unknown_user': 'Unknown user: {0}', 'unknown_group': 'Unknown group: {0}',
+    'bad_length': 'Invalid Content-Length', 'too_large': 'Request too large', 'bad_json': 'Invalid JSON',
+    'bad_request': 'Invalid request', 'login_required': 'Sign-in required',
+    'unknown_endpoint': 'Unknown endpoint', 'wrong_password': 'Wrong password', 'is_dir': 'This is a folder',
+    'text_too_big': 'The file is too large for the editor (max. 5 MB)', 'binary': 'Binary file, cannot be edited',
+    'bad_name': 'Invalid name', 'exists': 'Already exists: {0}', 'bad_octal': 'Invalid octal mode: {0}',
+    'nothing_selected': 'Nothing selected', 'unknown_policy': 'Unknown conflict policy: {0}',
+    'items': '{0} items', 'items1': '1 item', 'job_copy': 'Copy', 'job_move': 'Move', 'job_delete': 'Delete',
+    'no_such_job': 'No such task', 'length_required': 'Content-Length required',
+    'upload_interrupted': 'Upload interrupted',
+    'too_many_logins': 'Too many failed sign-ins. Try again in {0} minutes.',
+    'not_archive': 'Unsupported archive: {0}', 'unsafe_path': 'Unsafe path skipped: {0}',
+    'bad_format': 'Unknown format: {0}', 'job_pack': 'Pack', 'job_unpack': 'Unpack',
+    'zip_errors': 'These could not be added:',
+    'bad_name_x': 'Invalid name: {0}', 'dup_target': 'Several items would get the same name: {0}',
+    'too_many': 'Too many items at once (max. {0})', 'encrypted': 'Password protected, cannot be opened: {0}',
+    'job_extract': 'Extract', 'same_file': 'Source and target are the same file, skipped: {0}',
+    'selfupdate_off': 'Updating from the UI is not available here. On the server: sudo gabo-commander update',
+    'low_space': 'The disk is almost full, unpacking stopped: {0}',
+    'link_outside': 'The link points outside the folder, skipped: {0}',
+    'link_target': 'The target has a link of another user with this name, skipped: {0}',
+    'link_changed': 'The file was replaced since you opened it, not saved: {0}',
+    'arc_too_big': 'The list of contents is too large, cannot be opened: {0}',
+    'changed_packing': '{0}: changed while packing, the missing part was filled with zeros',
+    'unencodable': 'Cannot be saved as {0}: {1}',
+    'bad_host': 'Unknown host name: {0}. Set a password (sudo gabo-commander password), or add the name '
+                'to /etc/gabo-commander.env: GC_ALLOWED_HOSTS={0}',
+    'running': 'Gabo Commander {0} is running:', 'user': 'User: {0}',
+    'no_password': 'Warning: no password – use only on a trusted local network! (gabo-commander password)',
+}
+
+ERRNO = {}      # the system messages are already in English

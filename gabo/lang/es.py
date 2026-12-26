@@ -1,0 +1,48 @@
+"""Español"""
+
+MSG = {
+    'missing_path': 'Falta la ruta', 'not_dir': 'No es una carpeta o no existe: {0}',
+    'target_missing': 'La carpeta de destino no existe: {0}', 'not_found': 'No encontrado: {0}',
+    'not_found_plain': 'No encontrado', 'self_copy': 'Una carpeta no se puede copiar dentro de sí misma: {0}',
+    'special_skipped': 'Archivo especial omitido: {0}', 'dir_exists': 'Ya existe una carpeta con el mismo nombre: {0}',
+    'deleting_source': 'Eliminando el origen…', 'internal': 'Error interno: {0}',
+    'chown_unsupported': 'Este sistema no permite cambiar el propietario',
+    'unknown_user': 'Usuario desconocido: {0}', 'unknown_group': 'Grupo desconocido: {0}',
+    'bad_length': 'Content-Length no válido', 'too_large': 'Solicitud demasiado grande', 'bad_json': 'JSON no válido',
+    'bad_request': 'Solicitud no válida', 'login_required': 'Es necesario iniciar sesión',
+    'unknown_endpoint': 'Punto de acceso desconocido', 'wrong_password': 'Contraseña incorrecta', 'is_dir': 'Es una carpeta',
+    'text_too_big': 'El archivo es demasiado grande para el editor (máx. 5 MB)',
+    'binary': 'Archivo binario, no se puede editar',
+    'bad_name': 'Nombre no válido', 'exists': 'Ya existe: {0}', 'bad_octal': 'Modo octal no válido: {0}',
+    'nothing_selected': 'No hay nada seleccionado', 'unknown_policy': 'Regla de conflicto desconocida: {0}',
+    'items': '{0} elementos', 'items1': '1 elemento', 'job_copy': 'Copiar', 'job_move': 'Mover', 'job_delete': 'Eliminar',
+    'no_such_job': 'No existe esa tarea', 'length_required': 'Se requiere Content-Length',
+    'upload_interrupted': 'Subida interrumpida',
+    'too_many_logins': 'Demasiados intentos fallidos. Vuelve a intentarlo en {0} minutos.',
+    'not_archive': 'Archivo comprimido no compatible: {0}', 'unsafe_path': 'Ruta no segura omitida: {0}',
+    'bad_format': 'Formato desconocido: {0}', 'job_pack': 'Comprimir', 'job_unpack': 'Descomprimir',
+    'zip_errors': 'No se han podido añadir:',
+    'bad_name_x': 'Nombre no válido: {0}', 'dup_target': 'Varios elementos tendrían el mismo nombre: {0}',
+    'too_many': 'Demasiados elementos a la vez (máx. {0})', 'encrypted': 'Protegido con contraseña, no se puede abrir: {0}',
+    'job_extract': 'Extraer', 'same_file': 'El origen y el destino son el mismo archivo, omitido: {0}',
+    'selfupdate_off': 'Aquí no se puede actualizar desde la interfaz. En el servidor: sudo gabo-commander update',
+    'low_space': 'El disco está casi lleno, se ha detenido la descompresión: {0}',
+    'link_outside': 'El enlace apunta fuera de la carpeta, omitido: {0}',
+    'link_target': 'En el destino hay un enlace de otro usuario con este nombre, omitido: {0}',
+    'link_changed': 'El archivo se ha reemplazado desde que lo abriste, no se ha guardado: {0}',
+    'arc_too_big': 'La lista del contenido es demasiado grande, no se puede abrir: {0}',
+    'changed_packing': '{0}: ha cambiado durante la compresión, la parte que falta se ha rellenado con ceros',
+    'unencodable': 'No se puede guardar como {0}: {1}',
+    'bad_host': 'Nombre de host desconocido: {0}. Establece una contraseña (sudo gabo-commander password) o añade el nombre '
+                'a /etc/gabo-commander.env: GC_ALLOWED_HOSTS={0}',
+    'running': 'Gabo Commander {0} está en marcha:', 'user': 'Usuario: {0}',
+    'no_password': 'Atención: sin contraseña. ¡Úsalo solo en una red local de confianza! (gabo-commander password)',
+}
+
+ERRNO = {
+    'EACCES': 'Permiso denegado', 'EPERM': 'Operación no permitida', 'ENOENT': 'No encontrado',
+    'EEXIST': 'Ya existe', 'ENOSPC': 'El disco está lleno', 'ENOTEMPTY': 'La carpeta no está vacía',
+    'EROFS': 'Sistema de archivos de solo lectura', 'EBUSY': 'El recurso está ocupado', 'EISDIR': 'Es una carpeta',
+    'ENOTDIR': 'No es una carpeta', 'EIO': 'Error de E/S', 'ENAMETOOLONG': 'Nombre demasiado largo',
+    'EXDEV': 'Sistema de archivos distinto', 'EINVAL': 'Parámetro no válido', 'EDQUOT': 'Cuota de disco agotada',
+}
