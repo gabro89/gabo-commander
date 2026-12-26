@@ -101,7 +101,7 @@ I18N.hu = {
   upd_running_title: 'Frissítés', upd_running: '{0} telepítése… Ha kész, az oldal magától újratöltődik.',
   upd_restarting: 'A szerver újraindul…', upd_done: 'Kész: {0}. Újratöltés…',
   upd_failed: 'A frissítés nem sikerült. A napló:',
-  upd_timeout: 'A frissítés túl sokáig tart. A szerveren: sudo gabo-commander status',
+  upd_timeout: 'A frissítés túl sokáig tart. A szerveren: gabo-commander status',
 
   /* menü */
   m_files: 'Fájlok', m_mark: 'Jelölés', m_commands: 'Parancsok', m_view: 'Nézet', m_help: 'Súgó',

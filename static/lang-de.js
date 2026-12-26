@@ -98,7 +98,7 @@ I18N.de = {
   upd_running_title: 'Update läuft', upd_running: '{0} wird installiert… Die Seite lädt danach von selbst neu.',
   upd_restarting: 'Der Server startet neu…', upd_done: 'Fertig: {0}. Wird neu geladen…',
   upd_failed: 'Das Update ist fehlgeschlagen. Das Protokoll:',
-  upd_timeout: 'Das Update dauert zu lange. Auf dem Server: sudo gabo-commander status',
+  upd_timeout: 'Das Update dauert zu lange. Auf dem Server: gabo-commander status',
 
   m_files: 'Dateien', m_mark: 'Markieren', m_commands: 'Befehle', m_view: 'Ansicht', m_help: 'Hilfe',
   mi_rename: 'Umbenennen', mi_view: 'Ansehen', mi_edit: 'Bearbeiten', mi_newfile: 'Neue Textdatei', mi_copy: 'Kopieren',

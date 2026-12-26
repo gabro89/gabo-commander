@@ -24,7 +24,7 @@ MSG = {
     'bad_name_x': 'Érvénytelen név: {0}', 'dup_target': 'Több elem kapná ugyanezt a nevet: {0}',
     'too_many': 'Túl sok elem egyszerre (max. {0})', 'encrypted': 'Jelszóval védett, nem nyitható meg: {0}',
     'job_extract': 'Kibontás', 'same_file': 'A forrás és a cél ugyanaz a fájl, kihagyva: {0}',
-    'selfupdate_off': 'A felületről indított frissítés itt nem érhető el. A szerveren: sudo gabo-commander update',
+    'selfupdate_off': 'A felületről indított frissítés itt nem érhető el. A szerveren: gabo-commander update',
     'low_space': 'Majdnem betelt a lemez, a kicsomagolás leállt: {0}',
     'link_outside': 'A link a mappán kívülre mutat, kihagyva: {0}',
     'link_target': 'A célban ezen a néven másvalaki linkje van, kihagyva: {0}',
@@ -32,7 +32,7 @@ MSG = {
     'arc_too_big': 'Túl nagy tartalomjegyzék, nem nyitható meg: {0}',
     'changed_packing': '{0}: csomagolás közben megváltozott, a hiányzó rész nullákkal kitöltve',
     'unencodable': 'Nem menthető {0} kódolással: {1}',
-    'bad_host': 'Ismeretlen kiszolgálónév: {0}. Állíts be jelszót (sudo gabo-commander password), vagy vedd fel a nevet '
+    'bad_host': 'Ismeretlen kiszolgálónév: {0}. Állíts be jelszót (gabo-commander password), vagy vedd fel a nevet '
                 'a /etc/gabo-commander.env fájlba: GC_ALLOWED_HOSTS={0}',
     'running': 'Gabo Commander {0} fut:', 'user': 'Felhasználó: {0}',
     'no_password': 'Figyelem: nincs jelszó – csak megbízható belső hálózaton használd! (gabo-commander password)',

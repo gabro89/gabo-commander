@@ -68,6 +68,39 @@ afterwards to open it to the network.
 | `--auto-update` / `--no-auto-update` | install new versions every night, or not |
 | `--demo` | only show what would happen |
 
+### Steam Deck (SteamOS)
+
+Switch to Desktop Mode and open Konsole. If you have never set a password for the `deck` user, do it first with `passwd`; `sudo`
+needs it. Then run the same installer:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/gabro89/gabo-commander/main/install.sh | sudo bash
+```
+
+Run it as the user `deck`, reachable from the network, and set a password. The read-only system partition stays read-only.
+
+Then open the address that the installer prints on your laptop or phone, on the same network. On the Deck itself, open
+`http://localhost:28090/` in a browser. It also runs in Gaming Mode.
+
+Useful folders (turn on hidden files with `Ctrl+H`, and save the ones you use often with **★**):
+
+| Folder | Content |
+|---|---|
+| `~/.local/share/Steam/steamapps/common` | installed games, for mods |
+| `~/.local/share/Steam/steamapps/compatdata/<app id>/pfx/drive_c` | the Windows drive of a Proton game; many saves are under `users/steamuser` |
+| `/run/media` | SD card and USB disks |
+
+Good to know:
+
+- The management command is `~/.local/bin/gabo-commander`. Type it without `sudo`; it asks for the password by itself. If the
+  shell does not find it, use `bash /opt/gabo-commander/gabo-commander.sh`.
+- The installer adds its files in `/etc` to the list that SteamOS keeps during a system update
+  (`/etc/atomic-update.conf.d/gabo-commander.conf`).
+- The Deck is only reachable while it is awake. Before a long copy, plug it in and turn off automatic sleep in the power settings.
+- The connection is plain HTTP. Use it on your home network, not on public Wi-Fi.
+- Close a game before you change its files or saves. Steam Cloud can overwrite a save that you replaced.
+- If the program is gone after a system update, run the installer again.
+
 ### macOS
 
 The installer does not support macOS, because it sets up a systemd service. The program itself only needs Python 3.8 or newer, so you can
@@ -81,7 +114,7 @@ there; open `/Volumes` instead. Extended attributes, such as Finder tags, are no
 | `/opt/gabo-commander` | the program (a git clone) |
 | `/etc/gabo-commander.env` | settings, readable only by root |
 | `/var/lib/gabo-commander` | favorites and sign-ins |
-| `/usr/local/bin/gabo-commander` | the management command |
+| `/usr/local/bin/gabo-commander` | the management command (on SteamOS: `~/.local/bin/gabo-commander`) |
 | `/var/log/gabo-commander-update.log` | log of the updates started from the UI |
 
 ## The window

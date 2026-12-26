@@ -98,7 +98,7 @@ I18N.fr = {
   upd_running_title: 'Mise à jour en cours', upd_running: 'Installation de {0}… La page se rechargera toute seule à la fin.',
   upd_restarting: 'Le serveur redémarre…', upd_done: 'Terminé : {0}. Rechargement…',
   upd_failed: 'La mise à jour a échoué. Le journal :',
-  upd_timeout: 'La mise à jour prend trop de temps. Sur le serveur : sudo gabo-commander status',
+  upd_timeout: 'La mise à jour prend trop de temps. Sur le serveur : gabo-commander status',
 
   m_files: 'Fichiers', m_mark: 'Sélection', m_commands: 'Commandes', m_view: 'Affichage', m_help: 'Aide',
   mi_rename: 'Renommer', mi_view: 'Voir', mi_edit: 'Modifier', mi_newfile: 'Nouveau fichier texte', mi_copy: 'Copier',

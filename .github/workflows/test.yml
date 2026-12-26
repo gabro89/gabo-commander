@@ -110,6 +110,18 @@ jobs:
           test "$(curl -s -o /dev/null -w '%{http_code}' 'http://127.0.0.1:28090/api/list?path=/')" = 401
           curl -fsS -c jar -H 'X-GC: 1' -d "{\"password\": \"$PW\"}" http://127.0.0.1:28090/api/login
           curl -fsS -b jar -o /dev/null 'http://127.0.0.1:28090/api/list?path=/'
+      - name: SteamOS (simulated; keep this last, it changes os-release)
+        run: |
+          id -nu 1000 || sudo useradd -m -u 1000 deck
+          sudo rm /usr/local/bin/gabo-commander
+          sudo sed -i 's/^ID=.*/ID=steamos/' /etc/os-release
+          sudo bash install.sh --yes
+          H="$(getent passwd 1000 | cut -d: -f6)"
+          sudo "$H/.local/bin/gabo-commander" status
+          test "$(sudo stat -c %u "$H/.local/bin/gabo-commander")" = 1000
+          test ! -e /usr/local/bin/gabo-commander
+          grep -qx /etc/systemd/system/gabo-commander.service /etc/atomic-update.conf.d/gabo-commander.conf
+          systemctl is-active gabo-commander
       - name: Log on failure
         if: failure()
         run: sudo journalctl -u gabo-commander -n 50 --no-pager || true

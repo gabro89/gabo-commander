@@ -25,7 +25,7 @@ MSG = {
     'bad_name_x': 'Ungültiger Name: {0}', 'dup_target': 'Mehrere Elemente bekämen denselben Namen: {0}',
     'too_many': 'Zu viele Elemente auf einmal (max. {0})', 'encrypted': 'Passwortgeschützt, kann nicht geöffnet werden: {0}',
     'job_extract': 'Entpacken', 'same_file': 'Quelle und Ziel sind dieselbe Datei, übersprungen: {0}',
-    'selfupdate_off': 'Das Update über die Oberfläche ist hier nicht möglich. Auf dem Server: sudo gabo-commander update',
+    'selfupdate_off': 'Das Update über die Oberfläche ist hier nicht möglich. Auf dem Server: gabo-commander update',
     'low_space': 'Der Datenträger ist fast voll, das Entpacken wurde angehalten: {0}',
     'link_outside': 'Der Link zeigt aus dem Ordner hinaus, übersprungen: {0}',
     'link_target': 'Am Ziel liegt ein Link eines anderen Benutzers mit diesem Namen, übersprungen: {0}',
@@ -33,7 +33,7 @@ MSG = {
     'arc_too_big': 'Das Inhaltsverzeichnis ist zu groß, kann nicht geöffnet werden: {0}',
     'changed_packing': '{0}: beim Packen geändert, der fehlende Teil wurde mit Nullen gefüllt',
     'unencodable': 'Kann nicht als {0} gespeichert werden: {1}',
-    'bad_host': 'Unbekannter Hostname: {0}. Ein Passwort setzen (sudo gabo-commander password) oder den Namen '
+    'bad_host': 'Unbekannter Hostname: {0}. Ein Passwort setzen (gabo-commander password) oder den Namen '
                 'in /etc/gabo-commander.env eintragen: GC_ALLOWED_HOSTS={0}',
     'running': 'Gabo Commander {0} läuft:', 'user': 'Benutzer: {0}',
     'no_password': 'Warnung: kein Passwort – nur in einem vertrauenswürdigen lokalen Netz verwenden! (gabo-commander password)',

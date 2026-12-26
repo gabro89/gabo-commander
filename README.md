@@ -7,6 +7,7 @@ A two-panel, Total Commander-style file manager that runs in the browser and man
 - **Nothing to install besides Python 3.8+**: it uses only the standard library. No pip, no npm, no database.
 - **Works like the classic**: F-keys, Tab between panels, Insert and Num + to select, quick search by typing.
 - **Set up in a minute**: a wizard installs it as a systemd service, and one command (or one click) updates it.
+- **On a Steam Deck too**: manage its games, mods, saves and SD card [from your laptop or phone](docs/USER-GUIDE.md#steam-deck-steamos).
 - **On your phone too**, in light or dark, in English, German, Spanish, French, Italian or Hungarian.
 
 [Install](#install) · [Features](#features) · [Keyboard shortcuts](#keyboard-shortcuts) · [Update](#update) ·
@@ -14,7 +15,7 @@ A two-panel, Total Commander-style file manager that runs in the browser and man
 
 ## Install
 
-On any Linux with systemd (Ubuntu, Debian, Raspberry Pi OS, Fedora, Arch…):
+On any Linux with systemd (Ubuntu, Debian, Raspberry Pi OS, Fedora, Arch, [SteamOS](docs/USER-GUIDE.md#steam-deck-steamos)…):
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/gabro89/gabo-commander/main/install.sh | sudo bash

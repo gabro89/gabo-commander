@@ -98,7 +98,7 @@ I18N.en = {
   upd_running_title: 'Updating', upd_running: 'Installing {0}… The page reloads by itself when it is done.',
   upd_restarting: 'The server is restarting…', upd_done: 'Done: {0}. Reloading…',
   upd_failed: 'The update failed. The log:',
-  upd_timeout: 'The update is taking too long. On the server: sudo gabo-commander status',
+  upd_timeout: 'The update is taking too long. On the server: gabo-commander status',
 
   m_files: 'Files', m_mark: 'Mark', m_commands: 'Commands', m_view: 'View', m_help: 'Help',
   mi_rename: 'Rename', mi_view: 'View', mi_edit: 'Edit', mi_newfile: 'New text file', mi_copy: 'Copy',

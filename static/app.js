@@ -1921,7 +1921,7 @@ async function cmdUpdate(force) {
       : [{ label: t('ok'), value: 'ok', primary: true }],
     body: `<p>${t('upd_body', esc('v' + INFO.version), esc('v' + UPDATE.latest))}</p>
       ${self ? `<p>${t('upd_self')}</p><p class="hint">${t('upd_or')}</p>` : `<p>${t('upd_howto')}</p>`}
-      <pre class="cmd">sudo gabo-commander update</pre>
+      <pre class="cmd">gabo-commander update</pre>
       ${self ? '' : `<p class="hint">${t('upd_noself')}</p>`}
       ${repo ? `<p class="hint"><a href="${esc(repo)}/blob/main/CHANGELOG.md" target="_blank" rel="noopener">${t('upd_changes')}</a></p>` : ''}`,
   });

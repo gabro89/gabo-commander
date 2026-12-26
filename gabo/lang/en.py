@@ -24,7 +24,7 @@ MSG = {
     'bad_name_x': 'Invalid name: {0}', 'dup_target': 'Several items would get the same name: {0}',
     'too_many': 'Too many items at once (max. {0})', 'encrypted': 'Password protected, cannot be opened: {0}',
     'job_extract': 'Extract', 'same_file': 'Source and target are the same file, skipped: {0}',
-    'selfupdate_off': 'Updating from the UI is not available here. On the server: sudo gabo-commander update',
+    'selfupdate_off': 'Updating from the UI is not available here. On the server: gabo-commander update',
     'low_space': 'The disk is almost full, unpacking stopped: {0}',
     'link_outside': 'The link points outside the folder, skipped: {0}',
     'link_target': 'The target has a link of another user with this name, skipped: {0}',
@@ -32,7 +32,7 @@ MSG = {
     'arc_too_big': 'The list of contents is too large, cannot be opened: {0}',
     'changed_packing': '{0}: changed while packing, the missing part was filled with zeros',
     'unencodable': 'Cannot be saved as {0}: {1}',
-    'bad_host': 'Unknown host name: {0}. Set a password (sudo gabo-commander password), or add the name '
+    'bad_host': 'Unknown host name: {0}. Set a password (gabo-commander password), or add the name '
                 'to /etc/gabo-commander.env: GC_ALLOWED_HOSTS={0}',
     'running': 'Gabo Commander {0} is running:', 'user': 'User: {0}',
     'no_password': 'Warning: no password – use only on a trusted local network! (gabo-commander password)',

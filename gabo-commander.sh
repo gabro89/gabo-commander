@@ -10,6 +10,11 @@ ENV_FILE=/etc/gabo-commander.env
 STATE=/var/lib/gabo-commander
 UNIT=/etc/systemd/system/gabo-commander.service
 BIN=/usr/local/bin/gabo-commander
+# SteamOS (Steam Deck): a /usr/local írásvédett, ezért a parancs az asztali felhasználó mappájába kerül
+if grep -qE '^ID="?steamos"?$' /etc/os-release 2>/dev/null; then
+  BIN="$(getent passwd 1000 | cut -d: -f6)/.local/bin/gabo-commander"
+fi
+KEEP_LIST=/etc/atomic-update.conf.d/gabo-commander.conf
 SERVICE=gabo-commander
 SELF="$DIR/gabo-commander.sh"
 
@@ -34,6 +39,7 @@ need_root() {
   fi
 }
 
+ipv4s() { hostname -I 2>/dev/null || ip -4 -o addr show scope global 2>/dev/null | awk '{ sub("/.*", "", $4); print $4 }'; }   # Archon / SteamOS-en nincs "hostname -I"
 version() { cat "$DIR/VERSION" 2>/dev/null || echo '?'; }
 port()    { local p=""; [ -r "$ENV_FILE" ] && p="$(sed -n 's/^GC_PORT=//p' "$ENV_FILE" | tail -n 1)"; echo "${p:-28090}"; }
 
@@ -70,12 +76,13 @@ case "$CMD" in
     if systemctl is-active --quiet "$SERVICE"; then
       ok "Fut." "Running."
     else
-      warn "Nem fut. Napló: sudo gabo-commander logs" "Not running. Log: sudo gabo-commander logs"
+      warn "Nem fut. Napló: gabo-commander logs" "Not running. Log: gabo-commander logs"
     fi
     if [ -r "$ENV_FILE" ]; then
       h="$(sed -n 's/^GC_HOST=//p' "$ENV_FILE" | tail -n 1)"; p="$(port)"
       if [ "${h:-0.0.0.0}" = 0.0.0.0 ]; then
-        for ip in $(hostname -I 2>/dev/null || hostname); do case "$ip" in *:*) ;; *) echo "   http://$ip:$p/" ;; esac; done
+        ips="$(ipv4s || true)"
+        for ip in ${ips:-$(hostname)}; do case "$ip" in *:*) ;; *) echo "   http://$ip:$p/" ;; esac; done
       else
         echo "   http://$h:$p/"
       fi
@@ -96,7 +103,7 @@ case "$CMD" in
     else
       say "Telepítve: v$cur   Elérhető: v$new" "Installed: v$cur   Available: v$new"
       git -C "$DIR" log --oneline --no-decorate "HEAD..$TARGET" | head -n 20
-      say "Frissítés: sudo gabo-commander update" "Update with: sudo gabo-commander update"
+      say "Frissítés: gabo-commander update" "Update with: gabo-commander update"
     fi
     ;;
 
@@ -158,7 +165,7 @@ case "$CMD" in
     systemctl disable --now "$SERVICE" gabo-commander-update.path gabo-commander-autoupdate.timer >/dev/null 2>&1 || true
     rm -f "$UNIT" "$BIN" /etc/systemd/system/gabo-commander-update.service /etc/systemd/system/gabo-commander-update.path \
           /etc/systemd/system/gabo-commander-autoupdate.service /etc/systemd/system/gabo-commander-autoupdate.timer \
-          /var/log/gabo-commander-update.log
+          /var/log/gabo-commander-update.log "$KEEP_LIST"
     systemctl daemon-reload
     ok "Szolgáltatás eltávolítva." "Service removed."
     printf '%s' "$(m "A beállítások ($ENV_FILE), a kedvencek és munkamenetek ($STATE) és a program ($DIR) is törlődjön? [i/N]: " "Also delete the settings ($ENV_FILE), the favorites and sessions ($STATE) and the program ($DIR)? [y/N]: ")"

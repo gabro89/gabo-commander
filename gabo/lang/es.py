@@ -25,7 +25,7 @@ MSG = {
     'bad_name_x': 'Nombre no válido: {0}', 'dup_target': 'Varios elementos tendrían el mismo nombre: {0}',
     'too_many': 'Demasiados elementos a la vez (máx. {0})', 'encrypted': 'Protegido con contraseña, no se puede abrir: {0}',
     'job_extract': 'Extraer', 'same_file': 'El origen y el destino son el mismo archivo, omitido: {0}',
-    'selfupdate_off': 'Aquí no se puede actualizar desde la interfaz. En el servidor: sudo gabo-commander update',
+    'selfupdate_off': 'Aquí no se puede actualizar desde la interfaz. En el servidor: gabo-commander update',
     'low_space': 'El disco está casi lleno, se ha detenido la descompresión: {0}',
     'link_outside': 'El enlace apunta fuera de la carpeta, omitido: {0}',
     'link_target': 'En el destino hay un enlace de otro usuario con este nombre, omitido: {0}',
@@ -33,7 +33,7 @@ MSG = {
     'arc_too_big': 'La lista del contenido es demasiado grande, no se puede abrir: {0}',
     'changed_packing': '{0}: ha cambiado durante la compresión, la parte que falta se ha rellenado con ceros',
     'unencodable': 'No se puede guardar como {0}: {1}',
-    'bad_host': 'Nombre de host desconocido: {0}. Establece una contraseña (sudo gabo-commander password) o añade el nombre '
+    'bad_host': 'Nombre de host desconocido: {0}. Establece una contraseña (gabo-commander password) o añade el nombre '
                 'a /etc/gabo-commander.env: GC_ALLOWED_HOSTS={0}',
     'running': 'Gabo Commander {0} está en marcha:', 'user': 'Usuario: {0}',
     'no_password': 'Atención: sin contraseña. ¡Úsalo solo en una red local de confianza! (gabo-commander password)',

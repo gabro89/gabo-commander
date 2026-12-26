@@ -4,6 +4,9 @@
 
 ## Unreleased
 
+- The installer supports SteamOS (Steam Deck) without turning off the read-only system partition. See the user guide.
+- The installer and `gabo-commander status` also show the IP address on systems without `hostname -I`, such as Arch.
+
 ## 1.7.0 – 2026-12-26
 
 - New languages: German, Spanish, French and Italian (*View* menu, or `--lang` / `GC_LANG` for the default). The install wizard stays

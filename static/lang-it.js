@@ -98,7 +98,7 @@ I18N.it = {
   upd_running_title: 'Aggiornamento in corso', upd_running: 'Installazione di {0}… Al termine la pagina si ricarica da sola.',
   upd_restarting: 'Il server si sta riavviando…', upd_done: 'Fatto: {0}. Ricaricamento…',
   upd_failed: 'L’aggiornamento non è riuscito. Il registro:',
-  upd_timeout: 'L’aggiornamento sta richiedendo troppo tempo. Sul server: sudo gabo-commander status',
+  upd_timeout: 'L’aggiornamento sta richiedendo troppo tempo. Sul server: gabo-commander status',
 
   m_files: 'File', m_mark: 'Selezione', m_commands: 'Comandi', m_view: 'Visualizza', m_help: 'Aiuto',
   mi_rename: 'Rinomina', mi_view: 'Vedi', mi_edit: 'Modifica', mi_newfile: 'Nuovo file di testo', mi_copy: 'Copia',

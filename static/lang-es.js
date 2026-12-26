@@ -98,7 +98,7 @@ I18N.es = {
   upd_running_title: 'Actualizando', upd_running: 'Instalando {0}… La página se recargará sola al terminar.',
   upd_restarting: 'El servidor se está reiniciando…', upd_done: 'Listo: {0}. Recargando…',
   upd_failed: 'La actualización ha fallado. El registro:',
-  upd_timeout: 'La actualización está tardando demasiado. En el servidor: sudo gabo-commander status',
+  upd_timeout: 'La actualización está tardando demasiado. En el servidor: gabo-commander status',
 
   m_files: 'Archivos', m_mark: 'Selección', m_commands: 'Comandos', m_view: 'Ver', m_help: 'Ayuda',
   mi_rename: 'Renombrar', mi_view: 'Ver', mi_edit: 'Editar', mi_newfile: 'Nuevo archivo de texto', mi_copy: 'Copiar',

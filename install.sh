@@ -18,8 +18,8 @@
 #            --demo       (walk through the wizard without changing anything; no root or systemd needed,
 #                          also runs in Git Bash on Windows · végigmegy a kérdéseken, de semmit nem módosít)
 #
-# The program lives in /opt/gabo-commander as a git clone, so "sudo gabo-commander update" can pull new versions.
-# A program a /opt/gabo-commander mappába kerül git-klónként, így a "sudo gabo-commander update" frissíteni tudja.
+# The program lives in /opt/gabo-commander as a git clone, so "gabo-commander update" can pull new versions.
+# A program a /opt/gabo-commander mappába kerül git-klónként, így a "gabo-commander update" frissíteni tudja.
 
 main() {
 set -euo pipefail
@@ -36,6 +36,13 @@ UPD_LOG=/var/log/gabo-commander-update.log
 AUTO_UNIT=/etc/systemd/system/gabo-commander-autoupdate.service
 AUTO_TIMER=/etc/systemd/system/gabo-commander-autoupdate.timer
 BIN=/usr/local/bin/gabo-commander
+# SteamOS (Steam Deck): a /usr/local írásvédett, ezért a parancs az asztali felhasználó mappájába kerül
+STEAMOS=0
+if grep -qE '^ID="?steamos"?$' /etc/os-release 2>/dev/null; then
+  STEAMOS=1
+  BIN="$(getent passwd 1000 | cut -d: -f6)/.local/bin/gabo-commander"
+fi
+KEEP_LIST=/etc/atomic-update.conf.d/gabo-commander.conf
 SERVICE=gabo-commander
 DEFAULT_PORT=28090
 
@@ -368,7 +375,7 @@ ask_password() {   # beállítja: PW_LINES
 write_env() {
   local tmp; tmp="$(mktemp)"
   {
-    echo "# Gabo Commander – $(m 'beállítások (módosítás: sudo gabo-commander config)' 'settings (change with: sudo gabo-commander config)')"
+    echo "# Gabo Commander – $(m 'beállítások (módosítás: gabo-commander config)' 'settings (change with: gabo-commander config)')"
     echo "GC_LANG=$NEW_LANG"
     echo "GC_HOST=$NEW_HOST"
     echo "GC_PORT=$NEW_PORT"
@@ -405,14 +412,32 @@ RestartSec=2
 [Install]
 WantedBy=multi-user.target
 EOF
+  if [ "$STEAMOS" = 1 ]; then
+    write_steamos
+  else
   cat >"$BIN" <<EOF
 #!/bin/sh
 # Gabo Commander – $(m 'kezelő parancs' 'management command')
 exec bash $DEST/gabo-commander.sh "\$@"
 EOF
   chmod 755 "$BIN"
+  fi
   write_updater
   write_autoupdate
+}
+
+# SteamOS: a parancsot a felhasználó nevében írjuk (a mappájába root ne írjon), és felvesszük a fájljainkat a
+# megőrzési listára, mert a rendszerfrissítés a többi saját fájlt törli az /etc-ből.
+write_steamos() {
+  printf '#!/bin/sh\nexec bash %s/gabo-commander.sh "$@"\n' "$DEST" |
+    runuser -u "$(id -nu 1000)" -- sh -c 'mkdir -p "${1%/*}" && cat >"$1" && chmod 755 "$1"' sh "$BIN" ||
+    warn "A parancs nem jött létre: $BIN. Helyette: bash $DEST/gabo-commander.sh" \
+         "Could not create the command: $BIN. Use instead: bash $DEST/gabo-commander.sh"
+  mkdir -p "${KEEP_LIST%/*}"
+  local sd=/etc/systemd/system
+  printf '%s\n' "$KEEP_LIST" "$ENV_FILE" "$UNIT" "$UPD_UNIT" "$UPD_PATH" "$AUTO_UNIT" "$AUTO_TIMER" \
+    "$sd/multi-user.target.wants/${UNIT##*/}" "$sd/multi-user.target.wants/${UPD_PATH##*/}" \
+    "$sd/timers.target.wants/${AUTO_TIMER##*/}" >"$KEEP_LIST"
 }
 
 # Automatikus frissítés: éjjel 4 és 5 között (véletlen időpontban, hogy ne egyszerre kérdezzen minden szerver)
@@ -501,10 +526,11 @@ start_service() {
   exit 1
 }
 
+ipv4s() { hostname -I 2>/dev/null || ip -4 -o addr show scope global 2>/dev/null | awk '{ sub("/.*", "", $4); print $4 }'; }   # Archon / SteamOS-en nincs "hostname -I"
 url_list() {   # a megnyitható címek, soronként egy
   local ips ip any=0
   if [ "$NEW_HOST" = 0.0.0.0 ] || [ "$NEW_HOST" = "::" ]; then
-    ips="$(hostname -I 2>/dev/null || true)"
+    ips="$(ipv4s || true)"
     for ip in $ips; do
       case "$ip" in *:*) ;; *) echo "http://$ip:$NEW_PORT/"; any=1 ;; esac
     done
@@ -627,8 +653,8 @@ if [ "$MODE" = wizard ]; then
   step 5 "Frissítések" "Updates"
   say "Naponta egyszer megnézi a GitHubon, van-e új verzió, és jelzi (csak a verziószámot tölti le)." \
       "It checks GitHub once a day for a new version and shows a notice (it only downloads the version number)."
-  say "Ilyenkor a felületről egy kattintással frissíthető is (ugyanaz, mint a sudo gabo-commander update)." \
-      "It can then also be updated from the UI with one click (same as sudo gabo-commander update)."
+  say "Ilyenkor a felületről egy kattintással frissíthető is (ugyanaz, mint a gabo-commander update)." \
+      "It can then also be updated from the UI with one click (same as gabo-commander update)."
   if [ -z "$OPT_UPD" ]; then
     if yesno "Jelezze, ha van új verzió, és lehessen a felületről frissíteni?" "Notify about new versions and allow updating from the UI?" "$([ "$NEW_UPD" = 0 ] && echo n || echo y)"; then NEW_UPD=1; else NEW_UPD=0; fi
   fi
@@ -721,8 +747,8 @@ if [ -n "$GEN_PW" ]; then
       "   Generated password (write it down now, it is not shown again):  $B$GEN_PW$N"
 fi
 if [ "$LOCAL_ONLY" = 1 ]; then
-  warn "Csak erről a gépről érhető el. Hálózati elérés: sudo gabo-commander config" \
-       "It is only reachable from this machine. Open it to the network: sudo gabo-commander config"
+  warn "Csak erről a gépről érhető el. Hálózati elérés: gabo-commander config" \
+       "It is only reachable from this machine. Open it to the network: gabo-commander config"
 fi
 if [ "$NEW_HOST" = 127.0.0.1 ]; then
   say "   Távolról SSH-alagúttal:  ssh -L $NEW_PORT:127.0.0.1:$NEW_PORT $(hostname)  → http://localhost:$NEW_PORT/" \
@@ -732,16 +758,16 @@ echo
 say "   A szerver újraindítása után magától elindul. Hasznos parancsok:" \
     "   It starts automatically after a reboot. Useful commands:"
 printf '     %-34s %s\n' \
-  "sudo gabo-commander update" "$(m 'frissítés a legújabb verzióra' 'update to the latest version')" \
+  "gabo-commander update" "$(m 'frissítés a legújabb verzióra' 'update to the latest version')" \
   "gabo-commander status" "$(m 'fut-e, verzió, cím' 'running?, version, address')" \
-  "sudo gabo-commander config" "$(m 'ez a varázsló újra (port, jelszó…)' 'this wizard again (port, password…)')" \
-  "sudo gabo-commander password" "$(m 'jelszó módosítása' 'change the password')" \
-  "sudo gabo-commander logs" "$(m 'napló' 'log')" \
+  "gabo-commander config" "$(m 'ez a varázsló újra (port, jelszó…)' 'this wizard again (port, password…)')" \
+  "gabo-commander password" "$(m 'jelszó módosítása' 'change the password')" \
+  "gabo-commander logs" "$(m 'napló' 'log')" \
   "gabo-commander help" "$(m 'az összes parancs' 'all commands')"
 if [ -z "$PW_LINES" ] && [ "$NEW_HOST" != 127.0.0.1 ]; then
   echo
-  warn "Nincs jelszó: csak megbízható belső hálózaton használd! Beállítás: sudo gabo-commander password" \
-       "No password: use it only on a trusted local network! Set one: sudo gabo-commander password"
+  warn "Nincs jelszó: csak megbízható belső hálózaton használd! Beállítás: gabo-commander password" \
+       "No password: use it only on a trusted local network! Set one: gabo-commander password"
 fi
 if [ "$DEMO" = 1 ]; then
   echo
