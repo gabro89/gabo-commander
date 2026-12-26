@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+## 1.8.0 – 2026-12-26
+
 - The installer supports SteamOS (Steam Deck) without turning off the read-only system partition. See the user guide.
 - The installer and `gabo-commander status` also show the IP address on systems without `hostname -I`, such as Arch.
 
